@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gifts Unlocked · Spiritual Gifts in Action · WOP 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --fire:#FF5722;--ember:#FF9800;--gold:#FFD700;--glow:rgba(255,215,0,.45);
+  --holy:#00E5FF;--spirit:#7C3AED;--spirit2:#A78BFA;
+  --deep:#060410;--ink:#0D0A1E;--panel:rgba(12,8,28,.93);
+  --border:rgba(255,255,255,.1);--muted:#6B5D99;--text:#E8E0FF;
+  --safe:#00E676;--danger:#FF1744;--warn:#FFB300;
+  --run:#060410;
+}
+html,body{height:100%;overflow:hidden;background:var(--deep);
+  font-family:'Rajdhani',sans-serif;color:var(--text);user-select:none;touch-action:none}
+
+/* ══ CANVAS ══ */
+#gc{position:fixed;inset:0;z-index:0;display:block}
+
+/* ══ SCREENS ══ */
+.scr{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px 16px;overflow-y:auto;
+  text-align:center}
+.scr.on{display:flex}
+
+/* ══ HUD ══ */
+#ghud{position:fixed;top:0;left:0;right:0;z-index:50;height:56px;
+  background:rgba(6,4,16,.95);border-bottom:1px solid rgba(124,58,237,.25);
+  display:none;align-items:center;gap:10px;padding:0 14px;
+  backdrop-filter:blur(12px)}
+#ghud.show{display:flex}
+.hud-left{flex:1;min-width:0}
+.hud-brand{font-family:'Bebas Neue',sans-serif;font-size:13px;
+  letter-spacing:3px;color:var(--gold);opacity:.85}
+.hud-xp-row{display:flex;justify-content:space-between;font-size:10px;
+  color:var(--muted);font-weight:700;letter-spacing:1px;margin:3px 0}
+.xp-rail{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.xp-bar{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--spirit),var(--fire),var(--gold));
+  transition:width .6s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 8px rgba(255,215,0,.4)}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hud-score{font-family:'Bebas Neue',sans-serif;font-size:22px;
+  color:var(--gold);letter-spacing:2px;text-shadow:0 0 10px rgba(255,215,0,.4)}
+.hud-streak{font-size:11px;font-weight:800;color:var(--fire);letter-spacing:1px;min-height:14px}
+.gem-row{display:flex;gap:4px}
+.gem{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  filter:grayscale(1) brightness(.4);transition:all .3s}
+.gem.lit{filter:none;border-color:var(--gold);box-shadow:0 0 7px rgba(255,215,0,.5)}
+
+/* ══ SWIPE ZONE ══ */
+#swipe{position:fixed;inset:0;z-index:15;display:none}
+#swipe.on{display:block}
+
+/* ══ OBSTACLE QUIZ OVERLAY ══ */
+#sObstacle{background:rgba(4,2,12,.94);backdrop-filter:blur(10px);z-index:30;
+  justify-content:flex-start;padding-top:70px}
+.obs-danger-bar{width:100%;height:5px;
+  background:linear-gradient(90deg,var(--danger),var(--fire),var(--gold));
+  position:fixed;top:0;left:0;z-index:31;
+  animation:pulse-bar 1s ease-in-out infinite}
+@keyframes pulse-bar{0%,100%{opacity:1}50%{opacity:.4}}
+.obs-tag{font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--danger);font-weight:800;margin-bottom:6px;
+  animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.obs-icon{font-size:52px;margin-bottom:8px;
+  filter:drop-shadow(0 0 18px rgba(255,23,68,.6));
+  animation:wobble .6s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.08)}}
+.obs-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,5vw,32px);
+  letter-spacing:3px;color:var(--danger);text-shadow:0 0 20px rgba(255,23,68,.6);
+  margin-bottom:4px}
+.obs-barrier-type{font-size:10px;color:var(--ember);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:12px;font-weight:700}
+.obs-timer-wrap{display:flex;align-items:center;gap:10px;justify-content:center;
+  margin-bottom:14px}
+.obs-ring{position:relative;width:52px;height:52px}
+.obs-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.obs-ring circle{fill:none;stroke-width:5;stroke-linecap:round;
+  transition:stroke-dashoffset .95s linear}
+.ring-bg{stroke:rgba(255,255,255,.08)}
+.ring-fg{stroke:var(--gold);stroke-dasharray:138;stroke-dashoffset:0}
+.ring-fg.w{stroke:var(--warn)}.ring-fg.d{stroke:var(--danger)}
+.obs-time-n{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold)}
+.obs-timer-hint{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;
+  text-align:left;max-width:200px;line-height:1.4}
+.obs-q{font-family:'Cinzel',serif;font-size:clamp(14px,3.5vw,18px);
+  font-weight:700;color:#f0ebff;line-height:1.5;
+  max-width:560px;margin:0 auto 16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(124,58,237,.25);
+  border-radius:12px;padding:14px 16px}
+.obs-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;
+  max-width:560px;width:100%;margin:0 auto}
+@media(max-width:380px){.obs-opts{grid-template-columns:1fr}}
+.obs-opt{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:13px 11px;cursor:pointer;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;gap:4px;text-align:left}
+.obs-opt:hover{border-color:var(--spirit2);background:rgba(139,92,246,.14);
+  transform:translateY(-3px) scale(1.02)}
+.obs-opt:active{transform:scale(.97)}
+.obs-opt.correct{border-color:var(--safe)!important;
+  background:rgba(0,230,118,.12)!important;pointer-events:none}
+.obs-opt.wrong{border-color:var(--danger)!important;
+  background:rgba(255,23,68,.1)!important;pointer-events:none;opacity:.6}
+.obs-opt.locked{pointer-events:none;opacity:.5}
+.opt-ico{font-size:20px}
+.opt-txt{font-size:12.5px;font-weight:600;color:#ddd4ff;line-height:1.35}
+.opt-tag{font-size:9px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px}
+.obs-fb{font-size:13px;font-weight:800;min-height:20px;margin-top:10px;
+  max-width:480px;text-align:center;line-height:1.5}
+.obs-progress{display:flex;gap:5px;justify-content:center;margin-bottom:14px}
+.obs-dot{width:10px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);
+  transition:all .3s}
+.obs-dot.done{background:var(--safe);border-color:var(--safe);
+  box-shadow:0 0 6px var(--safe)}
+.obs-dot.curr{background:var(--gold);border-color:var(--gold);
+  box-shadow:0 0 8px var(--gold)}
+.obs-dot.fail{background:var(--danger);border-color:var(--danger)}
+
+/* ══ BOSS BATTLE ══ */
+#sBoss{background:rgba(4,1,10,.95);backdrop-filter:blur(10px);z-index:30;
+  justify-content:flex-start;padding-top:70px}
+.boss-header{margin-bottom:10px;max-width:520px;width:100%}
+.boss-round{font-size:9px;font-weight:800;letter-spacing:3px;
+  text-transform:uppercase;color:var(--fire);margin-bottom:5px}
+.boss-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,5vw,36px);
+  letter-spacing:3px;color:var(--danger);
+  text-shadow:0 0 24px rgba(255,23,68,.7)}
+.boss-hp-wrap{max-width:420px;margin:8px auto}
+.boss-hp-rail{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.boss-hp-bar{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--danger),var(--fire),var(--gold));
+  transition:width .5s ease;box-shadow:0 0 10px rgba(255,23,68,.4)}
+.boss-timer{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px}
+.boss-q{font-family:'Cinzel',serif;font-size:clamp(15px,3.5vw,20px);
+  font-weight:700;color:#f0ebff;line-height:1.5;
+  max-width:560px;margin:0 auto 16px;
+  background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.2);
+  border-radius:12px;padding:14px 16px}
+.boss-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;
+  max-width:560px;width:100%;margin:0 auto}
+@media(max-width:380px){.boss-opts{grid-template-columns:1fr}}
+.boss-opt{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:13px 11px;cursor:pointer;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;gap:5px;text-align:left}
+.boss-opt:hover{border-color:var(--gold);background:rgba(255,215,0,.08);
+  transform:translateY(-3px) scale(1.02)}
+.boss-opt:active{transform:scale(.97)}
+.boss-opt.chosen{border-color:var(--gold);background:rgba(255,215,0,.1);pointer-events:none}
+.boss-opt.locked{pointer-events:none;opacity:.45}
+.boss-fb{font-size:13px;font-weight:800;color:var(--safe);
+  min-height:18px;margin-top:8px;max-width:480px}
+
+/* ══ TITLE ══ */
+#sTitle{gap:0}
+.logo-fire{font-size:72px;filter:drop-shadow(0 0 36px var(--fire));
+  animation:lev 3s ease-in-out infinite}
+@keyframes lev{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.06)}}
+.logo-h{font-family:'Cinzel',serif;font-size:clamp(40px,11vw,78px);
+  font-weight:900;line-height:.95;letter-spacing:-1px;
+  background:linear-gradient(160deg,var(--gold) 0%,#fff8d0 40%,var(--ember) 75%,var(--fire) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 4px 18px rgba(255,87,34,.4));margin-bottom:6px}
+.logo-sub{font-family:'Cinzel',serif;font-size:clamp(9px,2.2vw,13px);
+  color:var(--spirit2);letter-spacing:4px;text-transform:uppercase;margin-bottom:14px}
+.verse-band{background:rgba(255,255,255,.04);border:1px solid rgba(255,215,0,.2);
+  border-left:3px solid var(--gold);border-radius:0 12px 12px 0;
+  padding:11px 16px;max-width:440px;font-size:12.5px;font-style:italic;
+  color:#ccc4f0;line-height:1.7;margin:0 auto 16px;text-align:left}
+.verse-band cite{display:block;margin-top:4px;font-size:10px;color:var(--gold);
+  font-style:normal;font-weight:700;letter-spacing:1px}
+.title-stats{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.tstat{text-align:center}
+.tstat-n{font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--gold);line-height:1}
+.tstat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:2px}
+
+/* ══ NAME ══ */
+#sName{gap:14px}
+.scene-h{font-family:'Cinzel',serif;font-size:clamp(18px,5vw,30px);
+  font-weight:700;color:var(--gold)}
+.scene-p{font-size:13.5px;color:var(--muted);max-width:360px;line-height:1.65}
+.ninput{width:100%;max-width:320px;padding:15px 20px;text-align:center;
+  background:rgba(255,255,255,.06);border:2px solid rgba(124,58,237,.4);
+  border-radius:14px;color:#fff;font-family:'Rajdhani',sans-serif;
+  font-size:19px;font-weight:600;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.ninput:focus{border-color:var(--spirit2);box-shadow:0 0 18px rgba(124,58,237,.28)}
+.ninput::placeholder{color:rgba(255,255,255,.22)}
+.controls-hint{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:10px;padding:10px 14px;font-size:11px;color:var(--muted);
+  max-width:340px;line-height:1.7;text-align:left}
+.controls-hint strong{color:var(--spirit2)}
+
+/* ══ BUTTONS ══ */
+.btn{border:none;border-radius:10px;cursor:pointer;font-family:'Bebas Neue',sans-serif;
+  letter-spacing:2px;font-size:16px;padding:12px 24px;transition:all .22s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn:active{transform:scale(.97)}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--ember));color:#fff;
+  box-shadow:0 4px 18px rgba(255,87,34,.4)}
+.btn-fire:hover{box-shadow:0 6px 22px rgba(255,87,34,.6)}
+.btn-spirit{background:linear-gradient(135deg,var(--spirit),#5B21B6);color:#fff;
+  box-shadow:0 4px 18px rgba(124,58,237,.4)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--spirit2);
+  border:1.5px solid rgba(255,255,255,.12)}
+.btn-ghost:hover{background:rgba(255,255,255,.12);border-color:var(--spirit2)}
+.btn-sm{font-size:13px;padding:9px 18px}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ══ REVEAL ══ */
+#sReveal{gap:0}
+.flip-stage{width:260px;height:190px;perspective:900px;margin:0 auto 16px;cursor:pointer}
+.flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform .85s cubic-bezier(.34,1.26,.64,1)}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px}
+.flip-f{background:linear-gradient(135deg,#1a0a3e,#0a0620);
+  border:2px solid rgba(139,92,246,.4)}
+.flip-f-ico{font-size:48px;animation:pulse 2s ease-in-out infinite;
+  filter:drop-shadow(0 0 16px var(--spirit))}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.flip-hint{font-size:11px;color:var(--muted);margin-top:9px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.flip-b{background:linear-gradient(135deg,#200800,#0a0a20);
+  border:2px solid rgba(255,215,0,.5);transform:rotateY(180deg);
+  box-shadow:0 0 30px rgba(255,215,0,.2)}
+.flip-b-ico{font-size:48px;filter:drop-shadow(0 0 16px var(--gold));margin-bottom:6px}
+.flip-b-name{font-family:'Bebas Neue',sans-serif;font-size:22px;
+  letter-spacing:3px;color:var(--gold)}
+.flip-b-tag{font-size:9px;color:var(--ember);text-transform:uppercase;
+  letter-spacing:2px;margin-top:3px}
+.rev-score{font-family:'Bebas Neue',sans-serif;font-size:56px;
+  letter-spacing:3px;color:var(--gold);text-shadow:0 0 28px rgba(255,215,0,.4)}
+
+/* ══ RESULT ══ */
+#sResult{justify-content:flex-start;padding-top:16px}
+.res-scroll{max-width:600px;width:100%;padding:10px 0 60px}
+.r-trophy{font-size:58px;filter:drop-shadow(0 0 26px var(--gold));
+  animation:pulse 3s ease-in-out infinite}
+.r-ey{font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--ember);margin:6px 0 4px;font-weight:700}
+.r-gname{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,8vw,58px);
+  letter-spacing:4px;line-height:1;
+  background:linear-gradient(135deg,var(--holy) 0%,var(--spirit2) 50%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:8px}
+.r-desc{font-size:13px;color:var(--spirit2);max-width:480px;margin:0 auto;line-height:1.8}
+.r-panel{background:rgba(14,8,30,.92);border:1px solid var(--border);
+  border-radius:12px;padding:16px 18px;margin-bottom:11px;
+  position:relative;overflow:hidden}
+.r-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--fire),var(--gold),transparent)}
+.r-plbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--fire);display:flex;align-items:center;gap:5px;margin-bottom:9px}
+.r-plbl::before{content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--fire);box-shadow:0 0 5px var(--fire)}
+.r-verse{font-style:italic;font-size:13px;color:#e0d8ff;line-height:1.7;
+  border-left:3px solid var(--gold);padding-left:11px}
+.r-verse cite{display:block;font-size:9px;font-style:normal;font-weight:800;
+  color:var(--gold);letter-spacing:1px;margin-top:4px}
+.r-ai{font-size:13px;color:#ddd4ff;line-height:1.85}
+.sec-row{display:flex;gap:6px;flex-wrap:wrap}
+.sec-chip{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;
+  color:var(--spirit2);display:flex;align-items:center;gap:5px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step-r{display:flex;gap:10px;align-items:flex-start}
+.step-c{min-width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--fire),var(--ember));
+  color:#1a0600;font-weight:900;font-size:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:13px;color:#ccc4f0;line-height:1.6}
+.step-t strong{color:var(--gold)}
+.score-big{font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:3px;
+  color:var(--gold);text-shadow:0 0 26px rgba(255,215,0,.4);text-align:center}
+.score-lbl{text-align:center;font-size:9px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.brow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.b-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.b-orb{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:20px;border:2px solid var(--gold);
+  background:linear-gradient(135deg,rgba(139,92,246,.4),rgba(255,69,0,.2));
+  box-shadow:0 0 13px rgba(255,215,0,.3)}
+.b-orb.dim{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+  opacity:.3;box-shadow:none}
+.b-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--muted);text-align:center;max-width:52px}
+
+/* ══ LEADERBOARD ══ */
+#sBoard{justify-content:flex-start;padding-top:20px}
+.board-wrap{max-width:540px;width:100%;padding-bottom:40px}
+.board-h{font-family:'Cinzel',serif;font-size:26px;font-weight:900;
+  color:var(--gold);margin-bottom:4px}
+.board-sub{font-size:11px;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:18px}
+.board-list{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.board-row{display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:10px;padding:10px 13px}
+.board-rank{font-family:'Bebas Neue',sans-serif;font-size:18px;
+  color:var(--muted);min-width:26px}
+.board-rank.gold{color:var(--gold);text-shadow:0 0 8px rgba(255,215,0,.5)}
+.board-rank.silver{color:#C0C0C0}
+.board-rank.bronze{color:#CD7F32}
+.board-name{flex:1;font-weight:700;font-size:14px}
+.board-gift{font-size:12px;color:var(--muted)}
+.board-pts{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--fire)}
+.board-empty{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+
+/* ══ POPUPS & TOAST ══ */
+.xp-pop{position:fixed;z-index:200;pointer-events:none;
+  font-family:'Bebas Neue',sans-serif;font-size:24px;
+  color:var(--gold);text-shadow:0 0 10px rgba(255,215,0,.5);
+  animation:xpRise 1.1s ease forwards;letter-spacing:2px}
+@keyframes xpRise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
+.blast-txt{position:fixed;inset:0;z-index:250;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-weight:900;letter-spacing:4px;
+  font-size:clamp(36px,10vw,80px);
+  background:radial-gradient(ellipse at center,rgba(255,215,0,.12),transparent 70%);
+  animation:blastA .9s ease forwards}
+@keyframes blastA{0%{opacity:1;transform:scale(.4)}25%{transform:scale(1.15)}100%{opacity:0;transform:scale(.85)}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--spirit),#3B0764);
+  color:#fff;padding:10px 20px;border-radius:6px;
+  font-weight:800;font-size:13px;z-index:300;letter-spacing:.5px;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap;
+  animation:tIn .3s ease,tOut .3s ease 2.2s forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes tOut{to{opacity:0;transform:translateX(-50%) translateY(12px)}}
+
+/* ══ MODAL ══ */
+#modal-v{display:none;position:fixed;inset:0;z-index:400;
+  background:rgba(4,2,14,.88);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:14px}
+#modal-v.open{display:flex}
+#modal-b{background:linear-gradient(135deg,#1a1035,#0f0a20);
+  border:1px solid rgba(139,92,246,.38);border-radius:14px;
+  max-width:480px;width:100%;padding:22px 18px;
+  position:relative;max-height:92vh;overflow-y:auto}
+.mx{position:absolute;top:12px;right:12px;background:none;border:none;
+  color:var(--muted);font-size:18px;cursor:pointer;transition:color .2s}
+.mx:hover{color:#fff}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--run)}
+::-webkit-scrollbar-thumb{background:var(--spirit);border-radius:3px}
+</style>
+</head>
+<body>
+
+<canvas id="gc"></canvas>
+<div id="ghud">
+  <div class="hud-left">
+    <div class="hud-brand">🔥 GIFTS UNLOCKED</div>
+    <div class="hud-xp-row"><span>LVL <span id="hlvl">1</span></span><span><span id="hxp">0</span> XP</span></div>
+    <div class="xp-rail"><div class="xp-bar" id="xpbar" style="width:0%"></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-score" id="hscore">0</div>
+    <div class="hud-streak" id="hstreak"></div>
+    <div class="gem-row">
+      <div class="gem" id="gm0">🙏</div><div class="gem" id="gm1">📖</div>
+      <div class="gem" id="gm2">⚡</div><div class="gem" id="gm3">🏆</div>
+    </div>
+  </div>
+</div>
+<div id="swipe"></div>
+
+<!-- TITLE -->
+<div class="scr on" id="sTitle">
+  <div class="logo-fire">🔥</div>
+  <div class="logo-h">GIFTS<br>UNLOCKED</div>
+  <div class="logo-sub">✦ Spiritual Gifts in Action · WOP 2026 ✦</div>
+  <div class="verse-band">"The manifestation of the Spirit is given to each one for the profit of all."
+    <cite>— 1 Corinthians 12:7</cite>
+  </div>
+  <div class="title-stats">
+    <div class="tstat"><div class="tstat-n" style="color:var(--gold)">✨</div><div class="tstat-l">Collect Orbs</div></div>
+    <div class="tstat"><div class="tstat-n" style="color:var(--danger)">🧱</div><div class="tstat-l">Dodge Barriers</div></div>
+    <div class="tstat"><div class="tstat-n" style="color:var(--fire)">⚔️</div><div class="tstat-l">Beat Bosses</div></div>
+    <div class="tstat"><div class="tstat-n" style="color:var(--holy)">12</div><div class="tstat-l">Gifts to Find</div></div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);max-width:340px;margin:-8px auto 10px;line-height:1.6;background:rgba(255,255,255,.03);border-radius:8px;padding:8px 12px">
+    <span style="color:var(--gold)">✨ Collect</span> the glowing orbs &nbsp;·&nbsp; <span style="color:var(--danger)">🧱 Dodge</span> the dark barriers
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-fire" onclick="show('sName')">⚡ BEGIN QUEST</button>
+    <button class="btn btn-ghost" onclick="openExplore()">🗺️ ALL GIFTS</button>
+  </div>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="btn btn-ghost btn-sm" onclick="show('sBoard');loadBoard()">🏆 LEADERBOARD</button>
+    <button class="btn btn-ghost btn-sm" onclick="openAdmin()">⚙️ ADMIN</button>
+  </div>
+  <p style="font-size:10px;color:var(--muted);margin-top:10px">Based on "Spiritual Gifts in Action" — WOP 2026 · Maria Manderson</p>
+</div>
+
+<!-- NAME -->
+<div class="scr" id="sName" style="gap:14px">
+  <div style="font-size:52px;animation:pulse 2.5s ease-in-out infinite">⚡</div>
+  <div class="scene-h">THE SPIRIT CALLS YOU</div>
+  <div class="scene-p">Enter your name and run through the Spirit Realm to discover your spiritual gift!</div>
+  <input id="pinput" class="ninput" type="text" placeholder="Enter your name…" maxlength="22"
+    autocomplete="off" onkeydown="if(event.key==='Enter')kickoff()">
+  <div class="controls-hint">
+    <strong>📱 Mobile:</strong> Swipe LEFT / RIGHT &nbsp;|&nbsp; <strong>⌨️ Desktop:</strong> Arrow keys / A · D<br><br>
+    <span style="color:var(--gold);font-size:13px">✨ COLLECT</span> — Run INTO the glowing <strong>Gift Orbs</strong> to earn XP and build your gift profile!<br><br>
+    <span style="color:var(--danger);font-size:13px">🧱 DODGE</span> — Avoid the <strong>dark barriers</strong>! If you hit one, you must <strong>answer a question</strong> to break through and keep running.<br><br>
+    <span style="color:var(--ember);font-size:13px">⚔️ BOSSES</span> — At key milestones a Boss Challenge appears — answer to calibrate your gift!
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-fire" onclick="kickoff()">🚀 START RUNNING</button>
+    <button class="btn btn-ghost btn-sm" onclick="show('sTitle')">← BACK</button>
+  </div>
+</div>
+
+<!-- OBSTACLE QUIZ -->
+<div class="scr" id="sObstacle">
+  <div class="obs-danger-bar"></div>
+  <div class="obs-progress" id="obs-progress"></div>
+  <div class="obs-tag">⚠️ OBSTACLE AHEAD — ANSWER TO PASS!</div>
+  <div class="obs-icon" id="obs-icon">🧱</div>
+  <div class="obs-name" id="obs-name">BARRIER</div>
+  <div class="obs-barrier-type" id="obs-barrier-type">Trial of Faith</div>
+  <div class="obs-timer-wrap">
+    <div class="obs-ring">
+      <svg viewBox="0 0 52 52"><circle class="ring-bg" cx="26" cy="26" r="22"/>
+      <circle class="ring-fg" id="obs-ring" cx="26" cy="26" r="22"/></svg>
+      <div class="obs-time-n" id="obs-time-n">20</div>
+    </div>
+    <div class="obs-timer-hint">⚡ Answer fast for<br><strong style="color:var(--gold)">BONUS XP!</strong><br>Wrong = no bonus</div>
+  </div>
+  <div class="obs-q" id="obs-q">Loading…</div>
+  <div class="obs-opts" id="obs-opts"></div>
+  <div class="obs-fb" id="obs-fb"></div>
+</div>
+
+<!-- BOSS BATTLE -->
+<div class="scr" id="sBoss">
+  <div class="boss-round" id="bround">⚔️ BOSS 1 of 5</div>
+  <div class="boss-header">
+    <div class="boss-name" id="bname">TRIAL OF CALLING</div>
+    <div class="boss-hp-wrap">
+      <div class="boss-hp-rail"><div class="boss-hp-bar" id="bhpbar" style="width:100%"></div></div>
+    </div>
+  </div>
+  <div class="boss-timer">
+    <div class="obs-ring">
+      <svg viewBox="0 0 52 52"><circle class="ring-bg" cx="26" cy="26" r="22"/>
+      <circle class="ring-fg" id="bring" cx="26" cy="26" r="22"/></svg>
+      <div class="obs-time-n" id="btimerN">30</div>
+    </div>
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-align:left;max-width:180px">This is your GIFT CALIBRATION — choose what truly resonates!</span>
+  </div>
+  <div class="boss-q" id="bq">Loading…</div>
+  <div class="boss-opts" id="bopts"></div>
+  <div class="boss-fb" id="bfb"></div>
+</div>
+
+<!-- REVEAL -->
+<div class="scr" id="sReveal" style="gap:0">
+  <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--ember);margin-bottom:10px">✦ YOUR GIFT AWAITS ✦</div>
+  <div class="flip-stage" id="flipStage" onclick="doFlip()">
+    <div class="flip-inner" id="flipInner">
+      <div class="flip-f"><div class="flip-f-ico">🎴</div><div class="flip-hint">TAP TO REVEAL</div></div>
+      <div class="flip-b">
+        <div class="flip-b-ico" id="fico">✨</div>
+        <div class="flip-b-name" id="fname">—</div>
+        <div class="flip-b-tag">YOUR SPIRITUAL GIFT</div>
+      </div>
+    </div>
+  </div>
+  <div id="preFlip"><div style="font-size:12px;color:var(--muted)">Quest complete — tap the card to reveal your gift!</div></div>
+  <div id="postFlip" style="display:none;text-align:center">
+    <div class="rev-score" id="rvscore">0</div>
+    <div style="font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">FINAL SCORE</div>
+    <div style="font-size:13px;color:var(--spirit2);max-width:340px;margin:0 auto 14px;line-height:1.7" id="rvdesc">—</div>
+    <button class="btn btn-fire" onclick="show('sResult')">SEE FULL RESULT →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="scr" id="sResult" style="justify-content:flex-start;overflow-y:auto">
+  <div class="res-scroll">
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="r-trophy" id="ricon">🏆</div>
+      <div class="r-ey">✦ YOUR SPIRITUAL GIFT HAS BEEN REVEALED ✦</div>
+      <div class="r-gname" id="rgname">—</div>
+      <div class="r-desc" id="rdesc">—</div>
+    </div>
+    <div class="r-panel"><div class="r-plbl">🕊️ WORD FOR YOU — FROM WOP 2026</div><div class="r-ai" id="rai">Loading…</div></div>
+    <div class="r-panel"><div class="r-plbl">📖 SCRIPTURE FOR YOUR GIFT</div><div class="r-verse" id="rverse">—</div></div>
+    <div class="r-panel"><div class="r-plbl">✨ YOU ALSO CARRY</div><div class="sec-row" id="rsec"></div></div>
+    <div class="score-big" id="rscbig">0</div>
+    <div class="score-lbl">FINAL SCORE</div>
+    <div class="brow" id="rbadges" style="margin-bottom:14px"></div>
+    <div class="r-panel">
+      <div class="r-plbl">⚡ YOUR 4-STEP ACTIVATION PLAN</div>
+      <div class="steps">
+        <div class="step-r"><div class="step-c">1</div><div class="step-t"><strong>PRAY</strong> — Ask God daily to confirm and activate your gift. Begin with prayer as Maria Manderson writes — let God lead you into your gifting.</div></div>
+        <div class="step-r"><div class="step-c">2</div><div class="step-t"><strong>ASSESS</strong> — Take the official Spiritual Gifts Assessment at <strong style="color:var(--gold)">gcyouthministries.org</strong> and share results with your pastor or youth leader.</div></div>
+        <div class="step-r"><div class="step-c">3</div><div class="step-t"><strong>PRACTICE</strong> — Step outside your comfort zone. "God does not always call the qualified. He qualifies those He calls."</div></div>
+        <div class="step-r"><div class="step-c">4</div><div class="step-t"><strong>SERVE</strong> — Your gift is not just for church. Use it to bless the world and build the Kingdom of God for His glory only.</div></div>
+      </div>
+    </div>
+    <div class="r-panel" style="background:rgba(255,215,0,.04);border-color:rgba(255,215,0,.2)">
+      <div class="r-plbl" style="color:var(--gold)">⚠️ THINGS TO AVOID</div>
+      <div style="font-size:12.5px;color:#ccc4f0;line-height:1.7">
+        Do not misuse your gift for personal glory. Stay humble — "do not think too highly of yourself." Do not neglect your relationship with God while serving. Avoid saying yes to everything and burning out. Remember: your gifts are given for <strong style="color:var(--gold)">HIS GLORY ONLY.</strong>
+      </div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+    <div class="btn-row">
+      <button class="btn btn-fire" onclick="openShare()">🔗 SHARE MY GIFT</button>
+      <button class="btn btn-spirit" onclick="show('sBoard');loadBoard()">🏆 LEADERBOARD</button>
+    </div>
+    <div class="btn-row" style="margin-top:6px">
+      <button class="btn btn-ghost btn-sm" onclick="restartGame()">🔄 PLAY AGAIN</button>
+      <button class="btn btn-ghost btn-sm" onclick="openExplore()">🗺️ ALL GIFTS</button>
+    </div>
+    <p style="text-align:center;font-size:10px;color:var(--muted);margin-top:10px">
+      1 Cor. 12 · Rom. 12 · Eph. 4 · 1 Pet. 4 · WOP 2026 "Spiritual Gifts in Action" — Maria Manderson
+    </p>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="scr" id="sBoard" style="justify-content:flex-start;overflow-y:auto;padding-top:20px">
+  <div class="board-wrap">
+    <div class="board-h">🏆 HALL OF CHAMPIONS</div>
+    <div class="board-sub">WOP 2026 — Gifts Unlocked Spirit Quest</div>
+    <div class="board-list" id="blist"><div class="board-empty">Loading champions…</div></div>
+    <div class="btn-row">
+      <button class="btn btn-fire" onclick="show('sName')">⚡ JOIN THE BOARD</button>
+      <button class="btn btn-ghost btn-sm" onclick="show('sTitle')">← HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-v" onclick="if(event.target===this)closeModal()">
+  <div id="modal-b"><button class="mx" onclick="closeModal()">✕</button><div id="modal-c"></div></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   SPIRITUAL GIFTS DATA (WOP 2026 grounded)
+════════════════════════════════════════════ */
+const GIFTS=[
+  {id:'teaching',icon:'📚',name:'Teaching',color:'#3B82F6',
+   desc:'You open God\'s Word and make deep truths crystal clear. Paul in Philippians 2:13 reminds us God works "in us" while we work "out" — and you work out through the gift of teaching.',
+   verse:'"He who teaches, in teaching." — Romans 12:7',ref:'Romans 12:7 · 1 Cor. 12:28',
+   tips:['Lead a youth Bible study at your church','Mentor a new believer one-on-one','Create devotional content for social media']},
+  {id:'leadership',icon:'👑',name:'Leadership',color:'#F59E0B',
+   desc:'God placed a vision in you. You are a partner with Him in growing His Kingdom, inspiring others toward Kingdom goals with diligence.',
+   verse:'"He who leads, with diligence." — Romans 12:8',ref:'Romans 12:8 · 1 Cor. 12:28',
+   tips:['Launch a community outreach project','Lead your church youth team','Cast bold, Spirit-led vision']},
+  {id:'mercy',icon:'💜',name:'Mercy',color:'#8B5CF6',
+   desc:'Your heart breaks for the hurting. You offer compassionate presence that feels like Jesus walked in. This is the fruit of the Spirit made visible.',
+   verse:'"He who shows mercy, with cheerfulness." — Romans 12:8',ref:'Romans 12:8',
+   tips:['Visit hospitals or care homes','Walk alongside grieving youth','Start a peer support group']},
+  {id:'service',icon:'🤝',name:'Service',color:'#10B981',
+   desc:'You find joy in meeting needs behind the scenes. You faithfully fill the practical gaps, reflecting 1 Peter 4:10 — a good steward of God\'s manifold grace.',
+   verse:'"As each one has received a gift, minister it to one another." — 1 Peter 4:10',ref:'1 Peter 4:10',
+   tips:['Coordinate food drives','Handle church logistics','Fill the practical gaps others miss']},
+  {id:'giving',icon:'💛',name:'Giving',color:'#F59E0B',
+   desc:'God gave you a heart of radical generosity. You see needs no one else notices and meet them cheerfully, partnering with God in growing His Kingdom.',
+   verse:'"He who gives, with liberality." — Romans 12:8',ref:'Romans 12:8 · 2 Cor. 9:7',
+   tips:['Partner with mission projects','Fund ministry scholarships','Support community initiatives']},
+  {id:'encouragement',icon:'🔥',name:'Encouragement',color:'#EF4444',
+   desc:'Your words lift people from despair to destiny. You call out the gold in people they can\'t yet see — this is the gift of exhortation working through love.',
+   verse:'"He who exhorts, in exhortation." — Romans 12:8',ref:'Romans 12:8',
+   tips:['Send personal encouragement to struggling peers','Lead a testimony night','Create uplifting content online']},
+  {id:'prophecy',icon:'⚡',name:'Prophecy',color:'#FF4500',
+   desc:'You boldly declare God\'s truth. You understand that discovering and walking in your spiritual gift is central to God\'s plan of salvation — and you call others into that.',
+   verse:'"If prophecy, let us prophesy in proportion to our faith." — Romans 12:6',ref:'Romans 12:6',
+   tips:['Preach at your youth group','Write truth-centred content','Intercede boldly for your nation']},
+  {id:'faith',icon:'🌟',name:'Faith',color:'#FFD700',
+   desc:'You believe God where others are paralysed. "Faith is the substance of things hoped for" and you embody it — your confidence anchors your community in storms.',
+   verse:'"Faith is the substance of things hoped for." — Hebrews 11:1',ref:'1 Cor. 12:9 · Heb. 11',
+   tips:['Lead bold, specific prayer for your community','Share testimonies publicly','Challenge people to God-sized goals']},
+  {id:'wisdom',icon:'📖',name:'Wisdom',color:'#06B6D4',
+   desc:'God grants you unusual clarity to apply His Word to real situations. You test and approve what God\'s will is — and help others do the same through the renewing of the mind.',
+   verse:'"For to one is given the word of wisdom through the Spirit." — 1 Corinthians 12:8',ref:'1 Cor. 12:8',
+   tips:['Counsel peers navigating major decisions','Lead Scripture-to-life discussions','Help your church discern God\'s direction']},
+  {id:'hospitality',icon:'🏠',name:'Hospitality',color:'#84CC16',
+   desc:'You create spaces where strangers become family. Your gift opens hearts to the Gospel — making "the unloved feel loved" as the WOP document calls us to do.',
+   verse:'"Be hospitable to one another without grumbling." — 1 Peter 4:9',ref:'1 Peter 4:9',
+   tips:['Host welcome dinners for newcomers','Organise community meals','Make every visitor feel seen and valued']},
+  {id:'evangelism',icon:'📣',name:'Evangelism',color:'#F97316',
+   desc:'You burn with passion for the Great Commission — "Go therefore and make disciples of all nations." You are a faithful steward of the gospel, wherever God places you.',
+   verse:'"Go therefore and make disciples of all the nations." — Matthew 28:19',ref:'Eph. 4:11 · Matt. 28:19',
+   tips:['Share your testimony online','Partner on outreach campaigns','Start a campus faith group']},
+  {id:'intercession',icon:'🙏',name:'Intercession',color:'#EC4899',
+   desc:'You carry a holy burden to pray for others. Your prayers move heaven. Step 1 of discovering your gift starts with prayer — and yours sustains the whole body.',
+   verse:'"They were filled with the Holy Spirit and spoke the word of God boldly." — Acts 4:31',ref:'Acts 4:31 · 1 Tim. 2:1',
+   tips:['Start or join a prayer network','Organise 100 Days of Prayer for WOP','Track answered prayers as testimony']},
+];
+
+/* ════════════════════════════════════════════
+   OBSTACLE QUESTIONS (WOP 2026 content)
+   These appear mid-run when player hits a barrier
+════════════════════════════════════════════ */
+const OBSTACLES=[
+  {icon:'🧱',name:'WALL OF DOUBT',type:'Trial of Identity',
+   q:'According to 1 Peter 4:10, every Christian has received a spiritual gift. What should we do with it?',
+   opts:[
+     {t:'Minister it to one another as good stewards',correct:true,g:['service','giving'],icon:'✅'},
+     {t:'Keep it private so we stay humble',correct:false,g:[],icon:'❌'},
+     {t:'Wait until we feel qualified to use it',correct:false,g:[],icon:'❌'},
+     {t:'Only use it inside the church building',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'1 Peter 4:10 says to minister your gift to one another — it\'s for others, not hidden!'},
+  {icon:'🌑',name:'SHADOW OF PRIDE',type:'Trial of Humility',
+   q:'The WOP 2026 document warns us: what should we NEVER do with our spiritual gifts?',
+   opts:[
+     {t:'Think too highly of ourselves or become arrogant',correct:true,g:['mercy','wisdom'],icon:'✅'},
+     {t:'Use them in places outside of church',correct:false,g:[],icon:'❌'},
+     {t:'Share them with unbelievers',correct:false,g:[],icon:'❌'},
+     {t:'Practice them before we are perfect',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'"Do NOT think too highly of yourself. Do not be arrogant or haughty." — WOP 2026'},
+  {icon:'⛔',name:'BARRIER OF CONFUSION',type:'Trial of Knowledge',
+   q:'What is the PRIMARY way to know what spiritual gifts are, according to the WOP document?',
+   opts:[
+     {t:'Through the BIBLE',correct:true,g:['teaching','wisdom'],icon:'✅'},
+     {t:'Through our feelings and emotions',correct:false,g:[],icon:'❌'},
+     {t:'Through what other people tell us',correct:false,g:[],icon:'❌'},
+     {t:'Through our natural talents only',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'"The primary way of knowing what spiritual gifts are is through the BIBLE." — WOP 2026'},
+  {icon:'🔒',name:'LOCKED GATE',type:'Trial of Purpose',
+   q:'Romans 12:6–8 lists several gifts. Which of the following is NOT listed there?',
+   opts:[
+     {t:'Healing',correct:true,g:['faith','wisdom'],icon:'✅'},
+     {t:'Teaching',correct:false,g:[],icon:'❌'},
+     {t:'Giving',correct:false,g:[],icon:'❌'},
+     {t:'Mercy',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'Romans 12 lists: prophecy, ministry, teaching, exhortation, giving, leading, mercy. Healing is in 1 Cor. 12!'},
+  {icon:'💀',name:'SPIRIT OF BURNOUT',type:'Trial of Balance',
+   q:'The WOP 2026 doc warns about serving without God. What happens when you serve on your own without God?',
+   opts:[
+     {t:'You get burnt-out and frustrated',correct:true,g:['faith','intercession'],icon:'✅'},
+     {t:'You grow stronger spiritually',correct:false,g:[],icon:'❌'},
+     {t:'God is still glorified through your effort',correct:false,g:[],icon:'❌'},
+     {t:'You develop more gifts faster',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'"On your own you will get burnt-out and frustrated, with God you will serve with joy." — WOP 2026'},
+  {icon:'🌀',name:'VORTEX OF DISTRACTION',type:'Trial of Focus',
+   q:'What is the FIRST step to discovering your spiritual gift, according to WOP 2026?',
+   opts:[
+     {t:'Begin with prayer',correct:true,g:['intercession','faith'],icon:'✅'},
+     {t:'Take a personality test',correct:false,g:[],icon:'❌'},
+     {t:'Ask your friends what you are good at',correct:false,g:[],icon:'❌'},
+     {t:'Try every ministry until something fits',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'"Step 1: Begin with prayer. Pray and ask God to lead you into identifying your spiritual gifts." — WOP 2026'},
+  {icon:'🗿',name:'STONE OF COMPLACENCY',type:'Trial of Action',
+   q:'Ephesians 2:10 says we are God\'s workmanship created for good works. What did God do about these works?',
+   opts:[
+     {t:'He prepared them ahead of time for us to walk in them',correct:true,g:['leadership','service'],icon:'✅'},
+     {t:'He lets us choose them freely without preparation',correct:false,g:[],icon:'❌'},
+     {t:'He reveals them only after we die',correct:false,g:[],icon:'❌'},
+     {t:'He gives them only to church leaders',correct:false,g:[],icon:'❌'},
+   ],
+   explain:'"We are His workmanship, created in Christ Jesus for good works, which God prepared beforehand." — Eph. 2:10'},
+];
+
+/* ════════════════════════════════════════════
+   BOSS BATTLES (gift calibration questions)
+════════════════════════════════════════════ */
+const BOSSES=[
+  {name:'TRIAL OF CALLING',round:'⚔️ BOSS 1 of 5',
+   q:"When God needs someone to step up in your community, what do you MOST naturally do?",
+   opts:[
+     {t:'Explain the situation clearly so everyone understands',g:['teaching','wisdom'],xp:60,icon:'💡'},
+     {t:'Take charge and lead the group toward a plan',g:['leadership'],xp:60,icon:'🗺️'},
+     {t:'Pray intensely and trust God to move',g:['intercession','faith'],xp:60,icon:'🙏'},
+     {t:'Meet the most urgent practical need immediately',g:['service','giving'],xp:60,icon:'🤝'},
+   ]},
+  {name:'TRIAL OF THE HEART',round:'⚔️ BOSS 2 of 5',
+   q:"A friend is shattered after a devastating loss. Your FIRST instinct is to…",
+   opts:[
+     {t:'Sit in silence and be fully, completely present with them',g:['mercy','intercession'],xp:70,icon:'💜'},
+     {t:'Open the Word and find Scripture that speaks to their pain',g:['teaching','prophecy'],xp:70,icon:'📖'},
+     {t:'Pray with them — bold, specific, faith-filled prayer',g:['faith','intercession'],xp:70,icon:'⚡'},
+     {t:'Immediately organise practical help — food, support, logistics',g:['service','giving','hospitality'],xp:70,icon:'🤝'},
+   ]},
+  {name:'TRIAL OF FIRE',round:'⚔️ BOSS 3 of 5',
+   q:"Which mission makes you feel MOST alive and closest to God?",
+   opts:[
+     {t:'Teaching until I see truth click in someone\'s eyes',g:['teaching'],xp:80,icon:'📚'},
+     {t:'Hours of deep intercession — carrying others in prayer',g:['intercession'],xp:80,icon:'🙏'},
+     {t:'One conversation where someone first encounters Jesus',g:['evangelism','encouragement'],xp:80,icon:'📣'},
+     {t:'Quietly serving and meeting a need no one else noticed',g:['service','hospitality'],xp:80,icon:'🔧'},
+   ]},
+  {name:'TRIAL OF SCRIPTURE',round:'⚔️ BOSS 4 of 5',
+   q:"Which biblical champion do you feel most like on this quest?",
+   opts:[
+     {t:'Paul — bold teacher, church-planter, world-changer',g:['teaching','leadership','evangelism'],xp:90,icon:'✍️'},
+     {t:'Esther — courageous intercessor who saved her nation through prayer',g:['intercession','faith'],xp:90,icon:'👑'},
+     {t:'Barnabas — the encourager who saw gold in everyone',g:['encouragement','mercy','hospitality'],xp:90,icon:'💛'},
+     {t:'Nehemiah — practical visionary who rebuilt what was broken',g:['leadership','service'],xp:90,icon:'🏗️'},
+   ]},
+  {name:'FINAL TRIAL · THE COMMISSION',round:'⚔️ BOSS 5 of 5',
+   q:"\"As each one has received a gift, use it to serve one another\" (1 Pet. 4:10). Where will YOU use yours?",
+   opts:[
+     {t:'Bold proclamation — preaching and teaching the Word of God everywhere',g:['teaching','prophecy'],xp:100,icon:'📣'},
+     {t:'Earnest prayer — interceding for my church, nation, and world',g:['intercession','faith'],xp:100,icon:'🙏'},
+     {t:'Acts of sacrificial love, service, and radical generosity',g:['service','giving','mercy'],xp:100,icon:'💜'},
+     {t:'Authentic community that makes the unloved feel loved and seen',g:['hospitality','evangelism','encouragement'],xp:100,icon:'🏠'},
+   ]},
+];
+
+/* ════════════════════════════════════════════
+   WOP ENCOURAGEMENTS (result page)
+════════════════════════════════════════════ */
+const WOP_WORDS={
+  teaching:"Maria Manderson writes that 'God prepared the good works for us ahead of time.' Your gift of Teaching is one of those prepared works. Lead youth Bible studies, mentor new believers — and remember, the more you use your gift, the more efficient you become.",
+  leadership:"As a leader, you are a partner with God in growing His Kingdom. Nehemiah-like, you see what is broken and rebuild. Lead with diligence, cast bold vision, but never let busyness in serving God crowd out your relationship with Him.",
+  mercy:"Your cheerful mercy reflects the fruit of the Spirit — love made visible. Walk alongside the hurting with the compassion of Christ. Your presence in someone's darkest moment can be the very presence of God to them.",
+  service:"You are a faithful steward of God's manifold grace (1 Peter 4:10). The behind-the-scenes work you do is seen by God. Fill the practical gaps others miss. Your faithfulness in small things moves mountains.",
+  giving:"God has given you a heart of liberality. Use it boldly — fund mission projects, meet needs others never notice. Remember: your gifts are given for HIS GLORY ONLY, and when given with a cheerful heart, they advance the Kingdom powerfully.",
+  encouragement:"Your words carry life. Like Barnabas, you see gold in people they cannot yet see in themselves. Lead testimony nights, send personal notes — and know that your exhortation can pull someone back from the edge of giving up.",
+  prophecy:"You are called to boldly declare God's truth. Like the prophets of old, your voice challenges complacency and calls hearts back to God. Preach, write, intercede for your nation — and do it in proportion to your faith.",
+  faith:"You believe God where others are paralysed. Your faith anchors your entire community in storms. Lead bold specific prayer, share testimonies publicly, and challenge people to God-sized goals — for with God, nothing is impossible.",
+  wisdom:"God grants you the rare ability to apply Scripture to real life situations. Test and approve what God's will is through His Word. Counsel peers, help your church discern, and always remember: wisdom begins with fearing God.",
+  hospitality:"You make the unloved feel loved — and that is the Gospel made tangible. Create spaces of belonging, host welcome dinners, make every visitor feel seen. Your gift opens hearts to the Good News more than you know.",
+  evangelism:"You carry the Great Commission as your personal mandate. 'Go therefore and make disciples' — and you do! Share your testimony online, start campus faith groups, and be a faithful steward of the Gospel wherever God places you.",
+  intercession:"Step 1 of discovering spiritual gifts is prayer — and yours sustains the whole body. You carry a holy burden for others. Start prayer networks, intercede for your nation, and track answered prayers as testimony to God's faithfulness.",
+};
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let P={
+  name:'',xp:0,lvl:1,score:0,
+  gems:[false,false,false,false],
+  gs:{},streak:0,maxS:0,bossIdx:0,
+  top:null,sec:[],done:false,flipped:false,
+  running:false,
+  obstaclesCleared:0,obstaclesFailed:0,
+};
+const XP_PER_LVL=300;
+function initGS(){GIFTS.forEach(g=>P.gs[g.id]=0);}
+
+/* ════════════════════════════════════════════
+   SCREEN
+════════════════════════════════════════════ */
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById(id);if(el)el.classList.add('on');
+}
+
+/* ════════════════════════════════════════════
+   TEMPLE RUN ENGINE
+════════════════════════════════════════════ */
+const cv=document.getElementById('gc');
+const cx=cv.getContext('2d');
+
+const TR={
+  W:0,H:0,lane:1,laneTarget:1,laneX:0,laneTX:0,
+  speed:3.5,maxSpeed:11,accel:0.009,
+  dist:0,frame:0,
+  obstacles:[],orbs:[],particles:[],powerups:[],
+  /* Boss triggers at distance milestones */
+  bossAt:[700,1600,2800,4200,5800],
+  nextBoss:0,bossReady:false,
+  /* Obstacle (question) triggers */
+  nextObstacle:180,obstacleInterval:220,
+  obstacleReady:false,obstacleIdx:0,
+  paused:false,animID:null,
+  gifts:['📚','👑','💜','🤝','💛','🔥','⚡','🌟','📖','🏠','📣','🙏'],
+  giftIds:['teaching','leadership','mercy','service','giving','encouragement','prophecy','faith','wisdom','hospitality','evangelism','intercession'],
+  bossCount:0,
+  shieldActive:false,shieldUntil:0,
+  doubleXP:false,doubleXPUntil:0,
+};
+
+function resizeCanvas(){
+  TR.W=cv.width=window.innerWidth;
+  TR.H=cv.height=window.innerHeight;
+  TR.laneX=TR.W/2;TR.laneTX=TR.W/2;updateLaneTX();
+}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+
+function laneXOf(l){const t=TR.W/3;return t*l+t/2;}
+function updateLaneTX(){TR.laneTX=laneXOf(TR.lane);}
+
+/* ── SPAWN ── */
+function spawnObstacleSprite(){
+  const l=Math.floor(Math.random()*3);
+  const barriers=[
+    {icon:'🧱',color:'rgba(255,23,68,.8)'},
+    {icon:'🌑',color:'rgba(139,92,246,.8)'},
+    {icon:'⛔',color:'rgba(255,87,34,.8)'},
+    {icon:'🔒',color:'rgba(255,180,0,.8)'},
+    {icon:'💀',color:'rgba(255,0,80,.8)'},
+    {icon:'🌀',color:'rgba(0,229,255,.8)'},
+    {icon:'🗿',color:'rgba(100,100,200,.8)'},
+  ];
+  const b=barriers[Math.floor(Math.random()*barriers.length)];
+  TR.obstacles.push({l,y:-70,h:64,w:64,icon:b.icon,color:b.color,
+    speed:TR.speed,isObstacle:true});
+}
+function spawnOrb(){
+  const l=Math.floor(Math.random()*3);
+  const gi=Math.floor(Math.random()*TR.gifts.length);
+  TR.orbs.push({l,y:-50,r:24,gi,gid:TR.giftIds[gi],icon:TR.gifts[gi],
+    pulse:0,collected:false});
+}
+function spawnPowerup(){
+  const l=Math.floor(Math.random()*3);
+  const types=[
+    {icon:'✨',label:'DOUBLE XP',type:'double'},
+    {icon:'🛡️',label:'SHIELD',type:'shield'},
+    {icon:'💫',label:'GRACE BOOST',type:'grace'},
+  ];
+  const t=types[Math.floor(Math.random()*types.length)];
+  TR.powerups.push({l,y:-50,r:20,icon:t.icon,label:t.label,type:t.type});
+}
+
+/* ── PARTICLES ── */
+function addParticle(x,y,color,count=8){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,s=Math.random()*4+1;
+    TR.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+      r:Math.random()*5+2,life:1,color,decay:0.03+Math.random()*.03});
+  }
+}
+
+/* ── DRAW ── */
+function drawGame(){
+  cx.clearRect(0,0,TR.W,TR.H);
+
+  // Background
+  const sky=cx.createLinearGradient(0,0,0,TR.H);
+  sky.addColorStop(0,'#030110');sky.addColorStop(.5,'#080618');sky.addColorStop(1,'#0F0A20');
+  cx.fillStyle=sky;cx.fillRect(0,0,TR.W,TR.H);
+
+  // Stars
+  for(let i=0;i<90;i++){
+    const seed=i*73;
+    const x=(seed*17)%TR.W,y=(seed*29+TR.frame*.04*i*.08)%TR.H;
+    const a=.3+Math.sin(TR.frame*.05+i)*.2;
+    cx.beginPath();cx.arc(x,y,Math.random()<.1?1.5:.6,0,Math.PI*2);
+    cx.fillStyle=`rgba(255,255,255,${a})`;cx.fill();
+  }
+
+  // Lanes
+  const laneW=TR.W/3;
+  for(let l=0;l<3;l++){
+    const lx=l*laneW;
+    cx.fillStyle=l%2===0?'rgba(10,6,28,.6)':'rgba(8,4,22,.5)';
+    cx.fillRect(lx,0,laneW,TR.H);
+    if(l>0){
+      cx.strokeStyle='rgba(139,92,246,.2)';cx.lineWidth=1;
+      cx.setLineDash([20,12]);
+      cx.beginPath();cx.moveTo(lx,0);cx.lineTo(lx,TR.H);cx.stroke();
+      cx.setLineDash([]);
+    }
+  }
+
+  // Current lane highlight
+  const cl=TR.laneX-laneW/2;
+  const grad=cx.createLinearGradient(cl,0,cl+laneW,0);
+  grad.addColorStop(0,'transparent');
+  grad.addColorStop(.5,TR.shieldActive?'rgba(0,229,255,.12)':'rgba(139,92,246,.08)');
+  grad.addColorStop(1,'transparent');
+  cx.fillStyle=grad;cx.fillRect(cl,0,laneW,TR.H);
+
+  // Perspective grid
+  cx.strokeStyle='rgba(139,92,246,.12)';cx.lineWidth=1;
+  for(let i=0;i<10;i++){
+    const py=TR.H-(i*(TR.H*.11));if(py<0)break;
+    cx.beginPath();cx.moveTo(0,py);cx.lineTo(TR.W,py);cx.stroke();
+  }
+
+  // Ground glow
+  const groundY=TR.H-90;
+  const gg=cx.createLinearGradient(0,groundY-6,0,groundY+6);
+  gg.addColorStop(0,'transparent');
+  gg.addColorStop(.5,TR.shieldActive?'rgba(0,229,255,.5)':'rgba(139,92,246,.45)');
+  gg.addColorStop(1,'transparent');
+  cx.fillStyle=gg;cx.fillRect(0,groundY-3,TR.W,6);
+
+  // Obstacles (barriers)
+  TR.obstacles.forEach(o=>{
+    const ox=laneXOf(o.l);
+    cx.save();
+    cx.shadowColor=o.color||'rgba(255,23,68,.5)';cx.shadowBlur=16;
+    // Pulsing warning ring
+    const pulse=Math.sin(TR.frame*.15)*0.1+0.9;
+    cx.strokeStyle=o.color||'rgba(255,23,68,.6)';
+    cx.lineWidth=3;
+    cx.beginPath();cx.arc(ox,o.y,36*pulse,0,Math.PI*2);cx.stroke();
+    cx.font=`${o.h}px serif`;cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText(o.icon,ox,o.y);
+    // WARNING text on barrier
+    if(o.y>TR.H/3 && o.y<TR.H){
+      cx.fillStyle='rgba(255,23,68,.95)';
+      cx.font='bold 10px Rajdhani, sans-serif';
+      cx.fillText('⚠️ DODGE! HIT = QUESTION',ox,o.y+42);
+    }
+    cx.restore();
+  });
+
+  // Orbs
+  TR.orbs.forEach(orb=>{
+    if(orb.collected)return;
+    const ox=laneXOf(orb.l);
+    orb.pulse=(orb.pulse+0.06)%(Math.PI*2);
+    const ps=Math.sin(orb.pulse)*.12+1;
+    cx.save();
+    cx.shadowColor='rgba(255,215,0,.6)';cx.shadowBlur=20;
+    // Outer glow ring
+    cx.strokeStyle='rgba(255,215,0,.3)';cx.lineWidth=2;
+    cx.beginPath();cx.arc(ox,orb.y,orb.r*1.6*ps,0,Math.PI*2);cx.stroke();
+    // Inner circle
+    const og=cx.createRadialGradient(ox,orb.y,2,ox,orb.y,orb.r*ps);
+    og.addColorStop(0,'rgba(255,215,0,.5)');og.addColorStop(1,'rgba(124,58,237,.3)');
+    cx.fillStyle=og;
+    cx.beginPath();cx.arc(ox,orb.y,orb.r*ps,0,Math.PI*2);cx.fill();
+    cx.font=`${orb.r*1.4}px serif`;cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText(orb.icon,ox,orb.y);
+    // COLLECT label when close to player
+    if(orb.y>TR.H/2){
+      cx.fillStyle='rgba(255,215,0,.85)';
+      cx.font='bold 9px Rajdhani, sans-serif';
+      cx.fillText('✨ COLLECT!',ox,orb.y+32);
+    }
+    cx.restore();
+  });
+
+  // Powerups
+  TR.powerups.forEach(pu=>{
+    const px=laneXOf(pu.l);
+    cx.save();
+    cx.shadowColor='rgba(255,215,0,.7)';cx.shadowBlur=14;
+    const og=cx.createRadialGradient(px,pu.y,2,px,pu.y,pu.r);
+    og.addColorStop(0,'rgba(255,215,0,.4)');og.addColorStop(1,'rgba(255,152,0,.2)');
+    cx.fillStyle=og;
+    cx.beginPath();cx.arc(px,pu.y,pu.r,0,Math.PI*2);cx.fill();
+    cx.font=`${pu.r*1.5}px serif`;cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillText(pu.icon,px,pu.y);
+    cx.restore();
+  });
+
+  // Particles
+  TR.particles.forEach((p,i)=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.life-=p.decay;
+    if(p.life<=0){TR.particles.splice(i,1);return;}
+    cx.save();
+    cx.globalAlpha=p.life;cx.fillStyle=p.color;
+    cx.beginPath();cx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);cx.fill();
+    cx.restore();
+  });
+
+  // Player character
+  const px2=TR.laneX;
+  const py2=TR.H-110;
+  cx.save();
+  // Shield aura
+  if(TR.shieldActive && Date.now()<TR.shieldUntil){
+    cx.strokeStyle='rgba(0,229,255,.6)';cx.lineWidth=3;
+    cx.beginPath();cx.arc(px2,py2,36+Math.sin(TR.frame*.1)*4,0,Math.PI*2);cx.stroke();
+  }
+  cx.shadowColor='rgba(255,215,0,.6)';cx.shadowBlur=20;
+  cx.font='42px serif';cx.textAlign='center';cx.textBaseline='middle';
+  // Running bob animation
+  const bob=Math.sin(TR.frame*.22)*3;
+  cx.fillText('🏃',px2,py2+bob);
+  cx.restore();
+
+  // Distance / speed meter (subtle)
+  cx.save();
+  cx.fillStyle='rgba(255,255,255,.15)';
+  cx.font='bold 10px Rajdhani, sans-serif';
+  cx.textAlign='right';
+  cx.fillText(`${Math.floor(TR.dist)}m`,TR.W-10,TR.H-10);
+  cx.restore();
+}
+
+/* ── GAME LOOP ── */
+function gameLoop(){
+  if(TR.paused){TR.animID=requestAnimationFrame(gameLoop);return;}
+  TR.frame++;
+  const now=Date.now();
+
+  // Smooth lane movement
+  TR.laneX+=(TR.laneTX-TR.laneX)*.14;
+
+  // Speed up over time
+  if(TR.speed<TR.maxSpeed)TR.speed+=TR.accel;
+
+  // Distance
+  TR.dist+=TR.speed*.05;
+
+  // Power-up expiry
+  if(TR.shieldActive && now>TR.shieldUntil)TR.shieldActive=false;
+  if(TR.doubleXP && now>TR.doubleXPUntil)TR.doubleXP=false;
+
+  // Spawn obstacles (barriers with questions)
+  if(TR.dist>TR.nextObstacle && !TR.obstacleReady){
+    spawnObstacleSprite();
+    TR.nextObstacle=TR.dist+TR.obstacleInterval+(Math.random()*80);
+    TR.obstacleInterval=Math.max(140,TR.obstacleInterval-5);
+  }
+
+  // Spawn gift orbs
+  if(TR.frame%55===0)spawnOrb();
+
+  // Spawn powerups
+  if(TR.frame%180===0)spawnPowerup();
+
+  // Boss triggers
+  if(TR.nextBoss<5 && TR.dist>TR.bossAt[TR.nextBoss] && !TR.bossReady){
+    TR.bossReady=true;
+    TR.obstacles=[];TR.orbs=[];TR.powerups=[];
+    triggerBoss();
+    return;
+  }
+
+  const laneW=TR.W/3;
+  const playerX=TR.laneX;
+  const playerY=TR.H-110;
+
+  // Move & check obstacles (barriers)
+  for(let i=TR.obstacles.length-1;i>=0;i--){
+    const o=TR.obstacles[i];
+    o.y+=TR.speed*1.1;
+    if(o.y>TR.H){TR.obstacles.splice(i,1);continue;}
+
+    // Collision check
+    const ox=laneXOf(o.l);
+    if(Math.abs(ox-playerX)<50 && Math.abs(o.y-playerY)<50){
+      // TRIGGER QUESTION!
+      TR.obstacles.splice(i,1);
+      if(!TR.paused)triggerObstacleQuestion();
+      return;
+    }
+  }
+
+  // Move & check orbs
+  for(let i=TR.orbs.length-1;i>=0;i--){
+    const orb=TR.orbs[i];
+    orb.y+=TR.speed*.9;
+    if(orb.y>TR.H+40){TR.orbs.splice(i,1);continue;}
+    if(orb.collected)continue;
+    const ox=laneXOf(orb.l);
+    if(Math.abs(ox-playerX)<44 && Math.abs(orb.y-playerY)<44){
+      orb.collected=true;
+      collectOrb(orb,ox,orb.y);
+      TR.orbs.splice(i,1);
+    }
+  }
+
+  // Move & check powerups
+  for(let i=TR.powerups.length-1;i>=0;i--){
+    const pu=TR.powerups[i];
+    pu.y+=TR.speed*.85;
+    if(pu.y>TR.H+40){TR.powerups.splice(i,1);continue;}
+    const px=laneXOf(pu.l);
+    if(Math.abs(px-playerX)<38 && Math.abs(pu.y-playerY)<38){
+      collectPowerup(pu);TR.powerups.splice(i,1);
+    }
+  }
+
+  drawGame();
+  TR.animID=requestAnimationFrame(gameLoop);
+}
+
+function collectOrb(orb,x,y){
+  const mult=TR.doubleXP?2:1;
+  const xpGain=20*mult;
+  addXP(xpGain);
+  P.gs[orb.gid]=(P.gs[orb.gid]||0)+1;
+  P.score+=50*mult;
+  P.streak++;P.maxS=Math.max(P.maxS,P.streak);
+  updateHUD();
+  addParticle(x,y,'#FFD700',12);
+  xpPop(`+${xpGain}XP`,x,y);
+  if(P.streak>1)xpPop(`🔥 x${P.streak}`,x,y-30);
+  // Unlock gems
+  if(P.streak>=5 && !P.gems[0]){P.gems[0]=true;litGem(0);}
+  if(P.streak>=10 && !P.gems[1]){P.gems[1]=true;litGem(1);}
+}
+
+function collectPowerup(pu){
+  const now=Date.now();
+  if(pu.type==='shield'){TR.shieldActive=true;TR.shieldUntil=now+7000;toast('🛡️ SHIELD — 7 seconds!');}
+  else if(pu.type==='double'){TR.doubleXP=true;TR.doubleXPUntil=now+6000;toast('✨ DOUBLE XP — 6 seconds!');}
+  else{addXP(80);addParticle(laneXOf(pu.l),TR.H-110,'#FFD700',16);toast('💫 GRACE BOOST! +80 XP');}
+}
+
+/* ── OBSTACLE QUESTION SYSTEM ── */
+let obsTimer=null;let obsTimeLeft=20;let obsCurrent=null;
+
+function triggerObstacleQuestion(){
+  TR.paused=true;
+  stopSwipe();
+  document.getElementById('ghud').classList.remove('show');
+
+  // Pick question (cycle through)
+  const idx=TR.obstacleIdx%OBSTACLES.length;
+  TR.obstacleIdx++;
+  obsCurrent=OBSTACLES[idx];
+
+  // Build progress dots
+  const prog=document.getElementById('obs-progress');
+  prog.innerHTML='';
+  for(let i=0;i<OBSTACLES.length;i++){
+    const d=document.createElement('div');
+    d.className='obs-dot'+(i<TR.obstacleIdx-1?' done':i===TR.obstacleIdx-1?' curr':'');
+    prog.appendChild(d);
+  }
+
+  document.getElementById('obs-icon').textContent=obsCurrent.icon;
+  document.getElementById('obs-name').textContent=obsCurrent.name;
+  document.getElementById('obs-barrier-type').textContent=obsCurrent.type;
+  document.getElementById('obs-q').textContent=obsCurrent.q;
+  document.getElementById('obs-fb').textContent='';
+
+  const opts=document.getElementById('obs-opts');
+  opts.innerHTML='';
+  obsCurrent.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='obs-opt';
+    btn.innerHTML=`<div class="opt-ico">${o.icon}</div><div class="opt-txt">${o.t}</div><div class="opt-tag">${o.correct?'CHOOSE WISELY':'THINK CAREFULLY'}</div>`;
+    btn.onclick=()=>answerObstacle(i,btn);
+    opts.appendChild(btn);
+  });
+
+  show('sObstacle');
+  startObsTimer();
+}
+
+function startObsTimer(){
+  obsTimeLeft=20;
+  const ring=document.getElementById('obs-ring');
+  const numEl=document.getElementById('obs-time-n');
+  const circ=138;
+  if(obsTimer)clearInterval(obsTimer);
+  obsTimer=setInterval(()=>{
+    obsTimeLeft--;
+    numEl.textContent=obsTimeLeft;
+    const pct=1-(obsTimeLeft/20);
+    ring.style.strokeDashoffset=circ*pct;
+    ring.className='ring-fg'+(obsTimeLeft<=5?' d':obsTimeLeft<=10?' w':'');
+    if(obsTimeLeft<=0){
+      clearInterval(obsTimer);
+      // Time's up — treat as wrong
+      answerObstacle(-1,null);
+    }
+  },1000);
+}
+
+function answerObstacle(idx,btn){
+  clearInterval(obsTimer);
+  const opts=document.querySelectorAll('.obs-opt');
+  opts.forEach(o=>o.classList.add('locked'));
+
+  const isTimeout=idx===-1;
+  const chosen=!isTimeout?obsCurrent.opts[idx]:null;
+  const isCorrect=chosen&&chosen.correct;
+
+  // Mark correct and wrong
+  obsCurrent.opts.forEach((o,i)=>{
+    if(o.correct && opts[i]){opts[i].classList.add('correct');}
+    else if(i===idx && !isCorrect && opts[i]){opts[i].classList.add('wrong');}
+  });
+
+  const fb=document.getElementById('obs-fb');
+
+  if(isTimeout){
+    fb.innerHTML=`<span style="color:var(--danger)">⏰ TIME'S UP!</span> <span style="color:#ccc4f0">${obsCurrent.explain}</span>`;
+    P.obstaclesFailed++;
+  } else if(isCorrect){
+    const bonus=Math.max(0,Math.floor(obsTimeLeft*15));
+    const mult=TR.doubleXP?2:1;
+    const xpGain=(100+bonus)*mult;
+    addXP(xpGain);P.score+=200*mult;
+    P.streak+=2;P.maxS=Math.max(P.maxS,P.streak);
+    // Award gift scores
+    chosen.g.forEach(gid=>{P.gs[gid]=(P.gs[gid]||0)+3;});
+    fb.innerHTML=`<span style="color:var(--safe)">✅ CORRECT! +${xpGain} XP${bonus>0?' (speed bonus!)':''}</span><br><span style="color:var(--spirit2);font-size:11px">${obsCurrent.explain}</span>`;
+    P.obstaclesCleared++;
+    blast('💥 SMASHED!');
+    // Unlock gems
+    if(P.obstaclesCleared>=3&&!P.gems[2]){P.gems[2]=true;litGem(2);}
+  } else {
+    fb.innerHTML=`<span style="color:var(--danger)">❌ NOT QUITE!</span> <span style="color:#ccc4f0;font-size:11px">${obsCurrent.explain}</span>`;
+    P.streak=0;P.obstaclesFailed++;
+    // Mark progress dot as fail
+    const dots=document.querySelectorAll('.obs-dot.curr');
+    dots.forEach(d=>{d.classList.remove('curr');d.classList.add('fail');});
+  }
+
+  updateHUD();
+
+  setTimeout(()=>{
+    resumeFromObstacle();
+  },2200);
+}
+
+function resumeFromObstacle(){
+  show('sTitle');// briefly
+  TR.paused=false;
+  P.running=true;
+  show('sGame');// not a real screen, just resume
+  document.getElementById('ghud').classList.add('show');
+  startSwipe();
+  // We need to manually restart the gameLoop since it exited
+  if(TR.animID)cancelAnimationFrame(TR.animID);
+  TR.animID=requestAnimationFrame(gameLoop);
+}
+
+/* ── BOSS BATTLES ── */
+let bossTimer=null;let bossTimeLeft=30;
+
+function triggerBoss(){
+  TR.paused=true;stopSwipe();
+  document.getElementById('ghud').classList.remove('show');
+  const boss=BOSSES[TR.nextBoss];
+  TR.nextBoss++;TR.bossReady=false;TR.bossCount++;
+
+  document.getElementById('bround').textContent=boss.round;
+  document.getElementById('bname').textContent=boss.name;
+  document.getElementById('bhpbar').style.width='100%';
+  document.getElementById('bfb').textContent='';
+  document.getElementById('bq').textContent=boss.q;
+
+  const opts=document.getElementById('bopts');
+  opts.innerHTML='';
+  boss.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='boss-opt';
+    btn.innerHTML=`<div class="opt-ico">${o.icon}</div><div class="opt-txt">${o.t}</div><div class="opt-tag">+${o.xp} XP</div>`;
+    btn.onclick=()=>pickBossOpt(i,boss,btn);
+    opts.appendChild(btn);
+  });
+
+  show('sBoss');
+  startBossTimer(boss);
+}
+
+function startBossTimer(boss){
+  bossTimeLeft=30;
+  const ring=document.getElementById('bring');
+  const numEl=document.getElementById('btimerN');
+  const circ=138;
+  if(bossTimer)clearInterval(bossTimer);
+  bossTimer=setInterval(()=>{
+    bossTimeLeft--;
+    numEl.textContent=bossTimeLeft;
+    const pct=1-(bossTimeLeft/30);
+    ring.style.strokeDashoffset=circ*pct;
+    ring.className='ring-fg'+(bossTimeLeft<=7?' d':bossTimeLeft<=15?' w':'');
+    document.getElementById('bhpbar').style.width=`${(bossTimeLeft/30)*100}%`;
+    if(bossTimeLeft<=0){clearInterval(bossTimer);autoPickBoss(boss);}
+  },1000);
+}
+
+function autoPickBoss(boss){
+  const btn=document.querySelector('.boss-opt:not(.locked)');
+  if(btn)btn.click();
+}
+
+function pickBossOpt(idx,boss,btn){
+  clearInterval(bossTimer);
+  document.querySelectorAll('.boss-opt').forEach(b=>b.classList.add('locked'));
+  btn.classList.add('chosen');
+  const opt=boss.opts[idx];
+  const mult=TR.doubleXP?2:1;
+  const xpGain=opt.xp*mult;
+  const bonus=Math.max(0,Math.floor(bossTimeLeft*8));
+  addXP(xpGain+bonus);
+  P.score+=opt.xp*3*mult;
+  opt.g.forEach(gid=>{P.gs[gid]=(P.gs[gid]||0)+5;});
+  P.streak+=3;P.maxS=Math.max(P.maxS,P.streak);
+  updateHUD();
+  if(!P.gems[3]&&TR.bossCount>=3){P.gems[3]=true;litGem(3);}
+  document.getElementById('bfb').textContent=`⚡ +${xpGain+bonus} XP earned! Your gift profile is taking shape…`;
+  blast('⚔️ BOSS DEFEATED!');
+
+  setTimeout(()=>{
+    if(TR.nextBoss>=5){
+      // All bosses done — end game
+      endRun();
+    } else {
+      TR.paused=false;P.running=true;
+      document.getElementById('ghud').classList.add('show');
+      startSwipe();
+      if(TR.animID)cancelAnimationFrame(TR.animID);
+      TR.animID=requestAnimationFrame(gameLoop);
+    }
+  },2000);
+}
+
+/* ── END RUN ── */
+function endRun(){
+  P.running=false;P.done=true;
+  TR.paused=true;
+  if(TR.animID)cancelAnimationFrame(TR.animID);
+  stopSwipe();
+  document.getElementById('ghud').classList.remove('show');
+
+  // Calculate top gift
+  let sorted=GIFTS.map(g=>({...g,score:P.gs[g.id]||0})).sort((a,b)=>b.score-a.score);
+  P.top=sorted[0];
+  P.sec=sorted.slice(1,4).filter(g=>g.score>0);
+
+  // Set reveal screen
+  document.getElementById('fico').textContent=P.top.icon;
+  document.getElementById('fname').textContent=P.top.name;
+  document.getElementById('rvscore').textContent=P.score.toLocaleString();
+  document.getElementById('rvdesc').textContent=P.top.desc;
+
+  show('sReveal');
+  saveToBoard();
+}
+
+/* ── INPUT ── */
+function kickoff(){
+  const n=document.getElementById('pinput').value.trim();
+  if(!n){toast('⚡ Enter your name first!');return;}
+  P.name=n;
+  initGS();
+  P.xp=0;P.lvl=1;P.score=0;P.streak=0;P.maxS=0;P.bossIdx=0;
+  P.gems=[false,false,false,false];P.done=false;P.flipped=false;
+  P.obstaclesCleared=0;P.obstaclesFailed=0;
+  TR.dist=0;TR.speed=3.5;TR.frame=0;TR.nextBoss=0;
+  TR.obstacles=[];TR.orbs=[];TR.particles=[];TR.powerups=[];
+  TR.bossReady=false;TR.obstacleReady=false;TR.obstacleIdx=0;
+  TR.nextObstacle=180;TR.obstacleInterval=220;TR.bossCount=0;
+  TR.shieldActive=false;TR.doubleXP=false;
+  [0,1,2,3].forEach(i=>document.getElementById(`gm${i}`).classList.remove('lit'));
+  document.getElementById('ghud').classList.add('show');
+  document.getElementById('hscore').textContent='0';
+  document.getElementById('hxp').textContent='0';
+  document.getElementById('hlvl').textContent='1';
+  document.getElementById('xpbar').style.width='0%';
+  document.getElementById('hstreak').textContent='';
+  P.running=true;
+  // Hide all screens (run on canvas)
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  startSwipe();
+  if(TR.animID)cancelAnimationFrame(TR.animID);
+  TR.animID=requestAnimationFrame(gameLoop);
+}
+
+/* ── SWIPE ── */
+let swipeStartX=0;
+function startSwipe(){document.getElementById('swipe').classList.add('on');}
+function stopSwipe(){document.getElementById('swipe').classList.remove('on');}
+
+const sw=document.getElementById('swipe');
+sw.addEventListener('touchstart',e=>{swipeStartX=e.touches[0].clientX;},{passive:true});
+sw.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-swipeStartX;
+  if(Math.abs(dx)>35){
+    if(dx>0&&TR.lane<2){TR.lane++;updateLaneTX();}
+    else if(dx<0&&TR.lane>0){TR.lane--;updateLaneTX();}
+  }
+},{passive:true});
+sw.addEventListener('click',e=>{
+  const third=TR.W/3;
+  const x=e.clientX;
+  if(x<third){TR.lane=0;}
+  else if(x<third*2){TR.lane=1;}
+  else{TR.lane=2;}
+  updateLaneTX();
+});
+
+document.addEventListener('keydown',e=>{
+  if(!P.running)return;
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){if(TR.lane>0){TR.lane--;updateLaneTX();}}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){if(TR.lane<2){TR.lane++;updateLaneTX();}}
+});
+
+/* ── HUD ── */
+function addXP(n){
+  P.xp+=n;
+  while(P.xp>=XP_PER_LVL){P.xp-=XP_PER_LVL;P.lvl++;blast(`LEVEL ${P.lvl}!`);}
+  updateHUD();
+}
+function updateHUD(){
+  document.getElementById('hlvl').textContent=P.lvl;
+  document.getElementById('hxp').textContent=P.xp;
+  document.getElementById('xpbar').style.width=`${(P.xp/XP_PER_LVL)*100}%`;
+  document.getElementById('hscore').textContent=P.score.toLocaleString();
+  document.getElementById('hstreak').textContent=P.streak>1?`🔥 x${P.streak} STREAK`:'';
+}
+function litGem(i){
+  document.getElementById(`gm${i}`).classList.add('lit');
+  blast(['🙏 PRAYER GEM!','📖 WORD GEM!','⚡ SPIRIT GEM!','🏆 CHAMPION GEM!'][i]);
+}
+
+/* ── FLIP REVEAL ── */
+function doFlip(){
+  if(P.flipped)return;
+  P.flipped=true;
+  document.getElementById('flipInner').classList.add('flipped');
+  setTimeout(()=>{
+    document.getElementById('preFlip').style.display='none';
+    document.getElementById('postFlip').style.display='block';
+    // Build result page too
+    buildResult();
+  },600);
+}
+
+function buildResult(){
+  document.getElementById('ricon').textContent=P.top.icon;
+  document.getElementById('rgname').textContent=P.top.name;
+  document.getElementById('rdesc').textContent=P.top.desc;
+  document.getElementById('rai').textContent=WOP_WORDS[P.top.id]||P.top.desc;
+  document.getElementById('rverse').innerHTML=`${P.top.verse}<cite>${P.top.ref}</cite>`;
+  document.getElementById('rscbig').textContent=P.score.toLocaleString();
+
+  // Secondary gifts
+  const sec=document.getElementById('rsec');
+  sec.innerHTML=P.sec.length
+    ?P.sec.map(g=>`<div class="sec-chip">${g.icon} ${g.name}</div>`).join('')
+    :'<div class="sec-chip">🌟 You carried many gifts today!</div>';
+
+  // Badges
+  const badges=[
+    {icon:'🏆',label:'QUEST COMPLETE',earned:true},
+    {icon:'💎',label:'OBSTACLE PRO',earned:P.obstaclesCleared>=3},
+    {icon:'🔥',label:'STREAK MASTER',earned:P.maxS>=5},
+    {icon:'⚔️',label:'BOSS SLAYER',earned:TR.bossCount>=3},
+    {icon:'🚀',label:'SPEED RUNNER',earned:TR.speed>8},
+  ];
+  document.getElementById('rbadges').innerHTML=badges.map(b=>`
+    <div class="b-item">
+      <div class="b-orb${b.earned?'':' dim'}">${b.icon}</div>
+      <div class="b-lbl">${b.label}</div>
+    </div>`).join('');
+}
+
+/* ── RESTART ── */
+function restartGame(){
+  P={name:'',xp:0,lvl:1,score:0,gems:[false,false,false,false],
+    gs:{},streak:0,maxS:0,bossIdx:0,top:null,sec:[],done:false,flipped:false,
+    running:false,obstaclesCleared:0,obstaclesFailed:0};
+  document.getElementById('flipInner').classList.remove('flipped');
+  document.getElementById('preFlip').style.display='';
+  document.getElementById('postFlip').style.display='none';
+  document.getElementById('ghud').classList.remove('show');
+  show('sTitle');
+}
+
+/* ── EXPLORE GIFTS ── */
+function openExplore(){
+  document.getElementById('modal-c').innerHTML=`
+    <div style="font-family:'Cinzel',serif;font-size:17px;color:var(--gold);text-align:center;margin-bottom:14px">🗺️ All 12 Spiritual Gifts</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:12px;line-height:1.6">
+      "None of us are without spiritual gifts or purpose." — WOP 2026, Maria Manderson
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+      ${GIFTS.map(g=>`<div onclick="showGift('${g.id}')" style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:11px 8px;text-align:center;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+        <div style="font-size:24px;margin-bottom:5px">${g.icon}</div>
+        <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--gold)">${g.name}</div>
+      </div>`).join('')}
+    </div>
+    <button class="btn btn-fire btn-sm" style="width:100%" onclick="closeModal();show('sName')">⚡ Take the Quest!</button>`;
+  document.getElementById('modal-v').classList.add('open');
+}
+
+function showGift(id){
+  const g=GIFTS.find(x=>x.id===id);if(!g)return;
+  document.getElementById('modal-c').innerHTML=`
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:44px">${g.icon}</div>
+      <div style="font-family:'Cinzel',serif;font-size:19px;font-weight:700;color:var(--gold);margin-top:7px">${g.name}</div>
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px">${g.ref}</div>
+    </div>
+    <div style="font-size:13px;color:#ddd4ff;line-height:1.8;margin-bottom:13px">${g.desc}</div>
+    <div style="background:rgba(255,215,0,.06);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 13px;font-style:italic;color:#e8e0ff;font-size:13px;margin-bottom:13px;line-height:1.6">${g.verse}</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px">Ways to Use This Gift</div>
+    ${g.tips.map(t=>`<div style="display:flex;gap:7px;margin-bottom:6px;font-size:13px;color:#ccc4f0;align-items:flex-start"><span style="color:var(--fire);margin-top:2px">✦</span><span>${t}</span></div>`).join('')}
+    <div style="margin-top:16px;display:flex;gap:7px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openExplore()">← All Gifts</button>
+      <button class="btn btn-fire btn-sm" style="flex:1" onclick="closeModal();show('sName')">⚡ Take the Quest</button>
+    </div>`;
+}
+
+/* ── SHARE ── */
+function openShare(){
+  const url=window.location.href;
+  document.getElementById('modal-c').innerHTML=`
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:34px;margin-bottom:5px">🔗</div>
+      <div style="font-family:'Cinzel',serif;font-size:17px;color:var(--gold)">Share Your Gift!</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">Challenge your friends to discover theirs</div>
+    </div>
+    <div style="background:rgba(255,87,34,.08);border:1px solid rgba(255,87,34,.22);border-radius:11px;padding:13px;font-size:13px;color:#ddd4ff;line-height:1.7;margin-bottom:10px">
+      🔥 I discovered my Spiritual Gift is "<strong style="color:var(--gold)">${P.top?P.top.name:'Unknown'}</strong>" ${P.top?P.top.icon:''}<br>
+      Score: <strong>${P.score.toLocaleString()}</strong> pts | WOP 2026 — Gifts Unlocked!
+    </div>
+    <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Game Link</div>
+    <div style="background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;color:var(--spirit2);word-break:break-all;margin-bottom:10px;cursor:pointer" onclick="cpURL('${url.replace(/'/g,"\\'")}')">
+      ${url}<br><span style="font-size:10px;color:var(--muted);display:block;margin-top:3px">Tap to copy</span>
+    </div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-fire btn-sm" style="flex:1" onclick="cpMsg()">📋 Copy Message</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="closeModal()">Done</button>
+    </div>`;
+  document.getElementById('modal-v').classList.add('open');
+}
+function cpURL(u){navigator.clipboard.writeText(u).then(()=>toast('🔗 Link copied!'));}
+function cpMsg(){
+  const msg=`🔥 I discovered my Spiritual Gift is "${P.top?P.top.name:'my gift'}" ${P.top?P.top.icon:''} — WOP 2026!\nScore: ${P.score.toLocaleString()} pts\n\nDiscover yours 👇\n${location.href}\n\n#GiftsUnlocked #SpiritualGiftsInAction #WOP2026`;
+  navigator.clipboard.writeText(msg).then(()=>{toast('📋 Message copied!');setTimeout(closeModal,500);});
+  if(navigator.share)navigator.share({text:msg,url:location.href}).catch(()=>{});
+}
+
+/* ── LEADERBOARD ── */
+async function saveToBoard(){
+  if(!P.top)return;
+  const key=`wop:${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+  try{
+    await window.storage?.set(key,JSON.stringify({
+      name:P.name,gift:P.top.name,icon:P.top.icon,
+      score:P.score,xp:P.xp*P.lvl,
+      obstacles:P.obstaclesCleared,streak:P.maxS,
+      ts:Date.now()
+    }),true);
+  }catch(e){}
+}
+async function loadBoard(){
+  const list=document.getElementById('blist');
+  list.innerHTML='<div class="board-empty">Loading…</div>';
+  let entries=[];
+  try{
+    const res=await window.storage?.list('wop:',true);
+    for(const k of(res?.keys||[])){
+      try{const r=await window.storage.get(k,true);if(r?.value)entries.push(JSON.parse(r.value));}catch(e){}
+    }
+  }catch(e){}
+  entries.sort((a,b)=>b.score-a.score);
+  const top20=entries.slice(0,20);
+  if(!top20.length){list.innerHTML='<div class="board-empty">No champions yet — be the first! 🏆</div>';return;}
+  list.innerHTML=top20.map((e,i)=>{
+    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    return `<div class="board-row">
+      <div class="board-rank${rankClass?' '+rankClass:''}">${i+1}</div>
+      <div style="flex:1"><div class="board-name">${esc(e.name)}</div>
+      <div class="board-gift">${e.icon||''} ${esc(e.gift||'—')}</div></div>
+      <div class="board-pts">${(e.score||0).toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── ADMIN ── */
+async function openAdmin(){
+  const code=prompt('Enter admin code:');if(!code)return;
+  if(code!=='wop2026admin'){toast('❌ Wrong code');return;}
+  let entries=[];
+  try{const res=await window.storage?.list('wop:',true);
+    for(const k of(res?.keys||[])){try{const r=await window.storage.get(k,true);if(r?.value)entries.push(JSON.parse(r.value));}catch(e){}}}catch(e){}
+  const dist={};GIFTS.forEach(g=>dist[g.id]=0);
+  entries.forEach(e=>{const g=GIFTS.find(x=>x.name===e.gift);if(g)dist[g.id]++;});
+  const maxD=Math.max(...Object.values(dist),1);
+  const avg=entries.length?Math.round(entries.reduce((a,b)=>a+(b.score||0),0)/entries.length):0;
+  document.getElementById('modal-c').innerHTML=`
+    <div style="font-family:'Cinzel',serif;font-size:17px;color:var(--gold);text-align:center;margin-bottom:14px">⚙️ Admin Dashboard — WOP 2026</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;text-align:center">
+      ${[['Players',entries.length],['Avg Score',avg.toLocaleString()],['Total XP',entries.reduce((a,b)=>a+(b.xp||0),0).toLocaleString()]].map(([l,v])=>`
+        <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:12px">
+          <div style="font-family:'Cinzel',serif;font-size:24px;color:var(--gold)">${v}</div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">${l}</div>
+        </div>`).join('')}
+    </div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px">Gift Distribution</div>
+    ${GIFTS.map(g=>`<div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:11px">
+      <div style="width:88px;color:#ccc4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.icon} ${g.name}</div>
+      <div style="flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden">
+        <div style="height:100%;border-radius:99px;background:linear-gradient(90deg,var(--spirit),var(--fire));width:${Math.round(dist[g.id]/maxD*100)}%"></div>
+      </div>
+      <div style="width:18px;text-align:right;font-weight:700;color:var(--gold)">${dist[g.id]}</div>
+    </div>`).join('')}
+    <div style="margin-top:12px;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px">Recent Players (Last 8)</div>
+    ${entries.slice(-8).reverse().map(e=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span>${esc(e.name)}</span>
+      <span style="color:var(--muted)">${e.icon||''} ${esc(e.gift||'—')}</span>
+      <span style="color:var(--gold);font-weight:700">${(e.score||0).toLocaleString()}</span>
+    </div>`).join('')||'<div style="color:var(--muted);text-align:center;padding:8px">No players yet</div>'}
+    <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>`;
+  document.getElementById('modal-v').classList.add('open');
+}
+
+/* ── UTILS ── */
+function closeModal(){document.getElementById('modal-v').classList.remove('open');}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function xpPop(txt,x,y){
+  const d=document.createElement('div');d.className='xp-pop';
+  d.style.cssText=`top:${y?y-30:65+Math.random()*50}px;left:${x?x-20:TR.W/2}px`;
+  d.textContent=txt;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1250);
+}
+function blast(txt){
+  const d=document.createElement('div');d.className='blast-txt';
+  d.textContent=txt;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1000);
+}
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const d=document.createElement('div');d.className='toast';
+  d.innerHTML=`<span>${msg}</span>`;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2800);
+}
+</script>
+</body>
+</html>
